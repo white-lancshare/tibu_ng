@@ -175,3 +175,142 @@ res.status(200).json({
         })
     }
 }
+
+exports.resendOtp=async (req,res) => {
+try{
+    const {email}=req.body
+    const generatedOtp=otp.generate(6,{upperCaseAlphabets:true,lowerCaseAlphabets:false,specialChars:false})
+    const expiresIn=new Date(Date.now()+10*60*1000)
+  
+    const user= await userModel.findOne({email})
+    if(!user){
+        return res.status(404).json({
+            message:"this email does not exist"
+        })
+    }
+
+    user.otp=generatedOtp
+    user.expiresIn=expiresIn
+
+    await user.save()
+
+    const htmlContent=signUpTemplate(user.firstName,generatedOtp)
+
+const emailContent={
+    name:user.firstName,
+    email:user.email,
+    htmlContent
+}
+
+await sendEmail(emailContent)
+
+res.status(200).json({
+    message:"resend email sent successfully"
+})
+
+
+
+
+}catch(e){
+    res.status(500).json({
+        message:'there is a server error',
+        error:e.message
+    })
+}
+}
+
+exports.getProfile=async (req,res) => {
+try{
+const {email,id}=req.user
+const user=await userModel.findById(id).select('firstName lastName email phoneNumber state nin about')
+
+if(!user){
+    return res.status(404).json({
+        message:'user with this email not found'
+    })
+}
+
+res.status(200).json({
+    message:'user found successfully',
+    err:user
+})
+
+
+
+
+}catch(e){
+res.status(500).json({
+    message:'there is a server error',
+    error:e.message
+})
+
+}
+}
+
+exports.signOut=async (req,res)=>{
+    try{
+    const {email,id}=req.user
+   const user = await userModel.findById(id)
+
+   if(!user){
+    return res.status(404).json({
+        message:"user with the provided email not found"
+    })
+   }
+   user.token=''
+await user.save()
+
+res.status(200).json({
+    message:"user has been signed Out successfully"
+})
+
+    }catch(e){
+        res.status(500).json({
+            message:'there is a server error',
+            err:e.message
+        })
+    }
+}
+
+exports.changePassword=async (req,res)=>{
+    try{
+        const {email,id}=req.user
+        const {currentPassword,newPassword,confirmNewPassword}=req.body
+      const user= await userModel.findById(id)
+ 
+      if(!user){
+        return res.status(404).json({
+            message:"user does not exist"
+        })
+      }
+
+      const isPassword= await bcrypt.compare(user.password,currentPassword)
+
+      if(!isPassword){
+        return res.status(400).json({
+            message:"current password is not correct"
+        })
+      }
+      if(newPassword != confirmNewPassword){
+   return res.status(400).json({
+    message:"please new password should match"
+   })
+      }
+
+      const hashedPassword= await bcrypt.hash(newPassword,10)
+      user.password=hashedPassword
+      await user.save()
+
+      res.status(200).json({
+        message:"password updated successfully"
+      })
+
+    }catch(e){
+        res.status(500).json({
+            message:"there is a server error ",
+            error:e.message
+        })
+    }
+}
+
+
