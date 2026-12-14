@@ -1,5 +1,5 @@
 const router=require('express').Router()
-const {signUp,logIn,verifyEmail,updateProfile}=require('../controller/userController')
+const {signUp,logIn,verifyEmail,updateProfile}=require('../controllers/userController')
 const {verifyToken}=require('../middleware/userAuth')
 
 router.post('/api/auth/signup',signUp)
