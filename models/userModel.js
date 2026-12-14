@@ -61,6 +61,11 @@ const userSchema=mongoose.Schema({
         type:String,
        default:null
       }
+    },
+    accountStatus:{
+        type:String,
+        enum:['active','deleted'],
+        default:'active'
     }
 },{
     timestamps:true
