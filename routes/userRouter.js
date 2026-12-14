@@ -6,5 +6,12 @@ router.post('/api/auth/signup',signUp)
 router.post('/api/auth/login',logIn)
 router.post('/api/auth/verifyemail',verifyEmail)
 router.put('/api/auth/updateprofile',verifyToken,updateProfile)
+router.get('/api/auth/getProfile',verifyToken,getProfile)
+
+router.post('/api/auth/resendOtp',resendOtp)
+router.post('/api/auth/signout',verifyToken,signOut)
+router.post('/api/auth/changePassword',verifyToken,changePassword)
+
+
 
 module.exports=router
