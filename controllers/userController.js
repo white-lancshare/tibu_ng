@@ -5,6 +5,7 @@ const jwt=require('jsonwebtoken')
 const {sendEmail}=require('../utils/email')
 const {signUpTemplate}=require('../utils/signUp')
 
+
 exports.signUp=async(req,res)=>{
 try{
     const {firstName,lastName,email,phoneNumber,password}=req.body

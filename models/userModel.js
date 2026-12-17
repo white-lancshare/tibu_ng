@@ -1,6 +1,6 @@
 const mongoose=require('mongoose')
 
-const userSchema=mongoose.Schema({
+const userSchema = new mongoose.Schema({
     firstName:{
         type:String,
         required:true
@@ -10,15 +10,16 @@ const userSchema=mongoose.Schema({
         required:true
     },
     email:{
-         type:String,
-        required:true
+        type:String,
+        required:true,
+        unique: true
     },
     phoneNumber:{
-           type:Number,
+        type:String,
         required:true
     },
     password:{
-       type:String,
+        type:String,
         required:true 
     },
     state:{
@@ -54,19 +55,19 @@ const userSchema=mongoose.Schema({
       default:null 
     },
     profile:{
-      imageid:{
-         type:String,
-       default:null
+      imageId:{
+        type:String,
+        default:null
       }, imagePath:{
         type:String,
-       default:null
+        default:null
       }
     }
 },{
     timestamps:true
 })
 
-const userModel= mongoose.model('user',userSchema)
+const userModel= mongoose.model('Users',userSchema)
 
 module.exports={
     userModel
