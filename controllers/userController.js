@@ -4,6 +4,7 @@ const bcrypt=require('bcrypt')
 const jwt=require('jsonwebtoken')
 const {sendEmail}=require('../utils/email')
 const {signUpTemplate}=require('../utils/signUp')
+const axios=require('axios')
 
 
 exports.signUp=async(req,res)=>{
@@ -314,4 +315,73 @@ exports.changePassword=async (req,res)=>{
     }
 }
 
+exports.verifyNin=async(req,res)=>{
+    try{
+        const {email,id}=req.user
+        const user=await userModel.findById(id)
+        const {nin}=req.body
 
+        if(!user){
+            return res.status(404).json({
+                message:'user with the provided email does not exist'
+            })
+        }
+
+        const verify={
+            id:nin,
+            verification_consent:true
+        }
+
+        const response=await axios.post('https://api.korapay.com/merchant/api/v1/identities/ng/nin', verify,{
+            headers:{
+                'Authorization': `Bearer ${process.env.KORA_SECRET}`,
+                'Content-Type': 'application/json'
+            }
+        })
+
+     if(response.data.status===false){
+        return res.status(400).json({
+            message:'invalid nin'
+        })
+     }
+
+        console.log(response.data.data)
+
+        res.status(200).json({
+            message:'nin verified successfully',
+            data:response.data.data
+        })
+
+    }catch(e){
+        res.status(500).json({
+            message:'there is a server error'
+        })
+    }
+}
+
+exports.deleteUser=async (req,res) => {
+try{
+    const {email,id}=req.user
+const user=await userModel.findById(id)
+if(!user){
+    return res.status(404).json({
+        message:"user with this email not found"
+    })
+}
+
+user.accountStatus='deleted'
+await user.save()
+
+res.status(200).json({
+    message:'user have been deleted successfully'
+})
+
+
+}catch(e){
+res.status(500).json({
+    message:"there is a server error",
+    error:e.message
+})
+}
+    
+}

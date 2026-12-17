@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const userSchema = mongoose.Schema(
+const userSchema = new mongoose.Schema(
   {
     firstName: {
       type: String,
@@ -15,7 +15,7 @@ const userSchema = mongoose.Schema(
       required: true,
     },
     phoneNumber: {
-      type: Number,
+      type: String,
       required: true,
     },
     password: {
@@ -71,7 +71,7 @@ const userSchema = mongoose.Schema(
     },
     walletId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "wallet",
+      ref: "Wallets",
       default: null,
     },
   },
@@ -80,7 +80,7 @@ const userSchema = mongoose.Schema(
   },
 );
 
-const userModel = mongoose.model("user", userSchema);
+const userModel = mongoose.model("Users", userSchema);
 
 module.exports = {
   userModel,
