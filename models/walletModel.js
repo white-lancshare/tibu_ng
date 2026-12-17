@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const walletSchema = new mongoose.Schema({
     userId:{
         type:mongoose.Schema.Types.ObjectId,
-        ref:'user'
+        ref:'Users'
     },
     currency:{
         type:String,
@@ -25,5 +25,5 @@ const walletSchema = new mongoose.Schema({
 )
 
 
-exports.walletModel= mongoose.model('wallet',walletSchema)
+exports.walletModel= mongoose.model('Wallets',walletSchema)
 

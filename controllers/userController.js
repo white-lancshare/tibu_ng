@@ -6,6 +6,7 @@ const {sendEmail}=require('../utils/email')
 const {signUpTemplate}=require('../utils/signUp')
 const axios=require('axios')
 
+
 exports.signUp=async(req,res)=>{
 try{
     const {firstName,lastName,email,phoneNumber,password}=req.body

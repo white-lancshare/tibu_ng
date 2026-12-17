@@ -1,35 +1,34 @@
-const express = require('express');
-const app=express()
-const dns = require('node:dns');
-dns.setServers(['8.8.8.8', '1.1.1.1']);
-require('dotenv').config()
-const userRouter=require('./routes/userRouter')
-const walletRouter=require('./routes/walletRouter')
-const transactionRouter=require('./routes/transactionRoutes')
-const morgan=require('morgan')
-const cors=require('cors')
+require("dotenv").config();
+const express = require("express");
+const dns = require("node:dns");
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
+require("./database/database");
 
-app.use(express.json())
-app.use(morgan('dev'))
+const PORT = process.env.PORT;
+const app = express();
+
+const userRouter = require("./routes/userRouter");
+const walletRouter = require("./routes/walletRouter");
+const transactionRouter = require("./routes/transactionRoutes");
+
+const activatePendingListings = require("./utils/helpers");
+
+const morgan = require("morgan");
+const cors = require("cors");
+
+app.use(express.json());
+app.use(morgan("dev"));
 app.use(cors({
-    origin: '*'
-}))
-app.use(userRouter)
-app.use(walletRouter)
-app.use(transactionRouter)
-const {connect}=require('./config/database')
+    origin: "*"
+}));
 
-connect.then(()=>{
-    console.log('database connected successfully')
-}).catch((e)=>{
-    console.log('failed to connect',e)
-})
+app.use(userRouter);
+app.use(walletRouter);
+app.use(transactionRouter);
 
 
-const PORT=process.env.PORT
-
-
-app.listen(PORT,()=>{
-    console.log(`server is running on port:${PORT}`)
-})
+app.listen(PORT, () => {
+  console.log(`server is running on port:${PORT}`);
+  setInterval(activatePendingListings, 60 * 1000);
+});

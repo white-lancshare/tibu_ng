@@ -3,11 +3,11 @@ const mongoose = require('mongoose');
 const transactionSchema = mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
+        ref: 'Users',
         required: true
     },walletId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Wallet',
+        ref: 'Wallets',
         required: true
     },
     amount: {
