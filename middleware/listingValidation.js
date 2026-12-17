@@ -1,7 +1,16 @@
 const joi = require("joi");
 const { Listing } = require("../models/listing");
+const fs = require("fs");
 
-// CREATE LISTING VALIDATION
+const deleteTempFiles = (files) => {
+  if (files) {
+    files.forEach((file) => {
+      if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+    });
+  }
+};
+
+
 exports.createListingValidation = (req, res, next) => {
   const schema = joi
     .object({
@@ -31,14 +40,11 @@ exports.createListingValidation = (req, res, next) => {
 
       openToSwaps: joi.boolean(),
     })
-    .min(1)
-    .messages({
-      "object.min": "At least one listing field must be provided.",
-    });
 
   const { error } = schema.validate(req.body);
 
   if (error) {
+    deleteTempFiles(req.files);
     return res.status(400).json({
       message: error.details[0].message,
     });
@@ -47,7 +53,7 @@ exports.createListingValidation = (req, res, next) => {
   next();
 };
 
-// UPDATE LISTING VALIDATION
+
 exports.updateListingValidation = (req, res, next) => {
   const schema = joi
     .object({
@@ -77,14 +83,11 @@ exports.updateListingValidation = (req, res, next) => {
 
       openToSwaps: joi.boolean(),
     })
-    .min(1)
-    .messages({
-      "object.min": "At least one field must be provided for an update.",
-    });
 
   const { error } = schema.validate(req.body);
 
   if (error) {
+    deleteTempFiles(req.files);
     return res.status(400).json({
       message: error.details[0].message,
     });
@@ -93,7 +96,7 @@ exports.updateListingValidation = (req, res, next) => {
   next();
 };
 
-// PUBLISH LISTING VALIDATION
+
 exports.publishListingValidation = async (req, res, next) => {
   try {
     const { listingId } = req.params;
@@ -129,9 +132,14 @@ exports.publishListingValidation = async (req, res, next) => {
         .object({
           state: joi.string().trim().required(),
           city: joi.string().trim().required(),
-          area: joi.string().trim().required(),
+          area: joi.string().trim(),
         })
         .required(),
+
+      images: joi.array().min(1).required().messages({
+        "array.min": "Add at least one photo before publishing.",
+        "any.required": "Add at least one photo before publishing.",
+      }),
     });
 
     const { error } = schema.validate({
@@ -141,7 +149,12 @@ exports.publishListingValidation = async (req, res, next) => {
       subcategory: listing.subcategory?.toString(),
       condition: listing.condition,
       price: listing.price,
-      location: listing.location,
+      location: {
+        state: listing.location?.state,
+        city: listing.location?.city,
+        area: listing.location?.area,
+      },
+      images: listing.images.map((image) => image.imageUrl),
     });
 
     if (error) {
@@ -159,7 +172,7 @@ exports.publishListingValidation = async (req, res, next) => {
   }
 };
 
-// GET ALL LISTINGS VALIDATION
+
 exports.getAllListingsValidation = (req, res, next) => {
   const schema = joi.object({
     search: joi.string().trim(),
@@ -200,7 +213,6 @@ exports.getAllListingsValidation = (req, res, next) => {
   next();
 };
 
-// GET MY LISTINGS VALIDATION
 exports.getMyListingsValidation = (req, res, next) => {
   const schema = joi.object({
     status: joi
@@ -219,7 +231,7 @@ exports.getMyListingsValidation = (req, res, next) => {
   next();
 };
 
-// CLOSE LISTING VALIDATION
+
 exports.closeListingValidation = (req, res, next) => {
   const schema = joi.object({
     reason: joi
@@ -248,7 +260,7 @@ exports.closeListingValidation = (req, res, next) => {
   next();
 };
 
-// LISTING ID VALIDATION
+
 exports.listingIdValidation = (req, res, next) => {
   const schema = joi.object({
     listingId: joi.string().hex().length(24).required().messages({
@@ -269,7 +281,7 @@ exports.listingIdValidation = (req, res, next) => {
   next();
 };
 
-// DELETE PHOTO VALIDATION
+
 exports.deletePhotoValidation = (req, res, next) => {
   const schema = joi.object({
     listingId: joi.string().hex().length(24).required(),
@@ -288,7 +300,7 @@ exports.deletePhotoValidation = (req, res, next) => {
   next();
 };
 
-// GET SELLER LISTINGS VALIDATION
+
 exports.getSellerListingsValidation = (req, res, next) => {
   const schema = joi.object({
     userId: joi.string().hex().length(24).required(),
