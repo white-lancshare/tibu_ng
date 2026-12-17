@@ -1,4 +1,4 @@
-const { Listing } = require("../models/listingModel");
+const { Listing } = require("../models/listing");
 
 const WAIT_MINUTES = 0.5;
 

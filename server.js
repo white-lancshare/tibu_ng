@@ -12,6 +12,8 @@ const userRouter = require("./routes/userRouter");
 const walletRouter = require("./routes/walletRouter");
 const transactionRouter = require("./routes/transactionRoutes");
 const listingRouter = require("./routes/listing");
+const categoryRouter = require("./routes/category");
+const savedListingRouter = require("./routes/savedListing");
 
 
 const activatePendingListings = require("./utils/helpers");
@@ -29,6 +31,9 @@ app.use(userRouter);
 app.use(walletRouter);
 app.use(transactionRouter);
 app.use("/api/listings", listingRouter);
+app.use("/api/categories", categoryRouter);
+app.use("/api/saved", savedListingRouter);
+
 
 
 app.listen(PORT, () => {
