@@ -12,27 +12,81 @@ const {
   deleteListing,
   contactSeller,
   getSellerListings,
-} = require("../controllers/listingController");
+} = require("../controllers/listing");
+
+const {
+  createListingValidation,
+  updateListingValidation,
+  publishListingValidation,
+  getAllListingsValidation,
+  getMyListingsValidation,
+  listingIdValidation,
+  deletePhotoValidation,
+  closeListingValidation,
+  getSellerListingsValidation,
+} = require("../middleware/listingValidation");
 
 const { verifyToken } = require("../middleware/userAuth");
 const upload = require("../middleware/multer");
 
 // Authenticated routes
-router.post("/", verifyToken, upload.array("images"), createListing);
-router.get("/me", verifyToken, getMyListings);
-router.post("/:listingId/publish", verifyToken, publishListing);
-router.patch("/:listingId", verifyToken, upload.array("images"), updateListing);
-router.delete("/:listingId/photos/:imageID", verifyToken, deletePhoto);
-router.post("/:listingId/close", verifyToken, closeListing);
-router.delete("/:listingId", verifyToken, deleteListing);
+router.post(
+  "/",
+  verifyToken,
+  upload.array("images"),
+  createListingValidation,
+  createListing,
+);
+
+router.get("/me", verifyToken, getMyListingsValidation, getMyListings);
+
+router.post(
+  "/:listingId/publish",
+  verifyToken,
+  listingIdValidation,
+  publishListingValidation,
+  publishListing,
+);
+
+router.patch(
+  "/:listingId",
+  verifyToken,
+  listingIdValidation,
+  upload.array("images"),
+  updateListingValidation,
+  updateListing,
+);
+
+router.delete(
+  "/:listingId/photos/:imageID",
+  verifyToken,
+  deletePhotoValidation,
+  deletePhoto,
+);
+
+router.post(
+  "/:listingId/close",
+  verifyToken,
+  listingIdValidation,
+  closeListingValidation,
+  closeListing,
+);
+
+router.delete("/:listingId", verifyToken, listingIdValidation, deleteListing);
 
 // Public routes
-router.get("/", getAllListings);
-router.get("/:listingId", getSingleListing);
-router.get("/:listingId/contact", verifyToken, contactSeller);
+router.get("/", getAllListingsValidation, getAllListings);
 
+router.get("/:listingId", listingIdValidation, getSingleListing);
+
+router.get(
+  "/:listingId/contact",
+  verifyToken,
+  listingIdValidation,
+  contactSeller,
+);
 
 // Seller profile
-router.get("/users/:userId", getSellerListings);
+router.get("/users/:userId", getSellerListingsValidation, getSellerListings);
 
 module.exports = router;
