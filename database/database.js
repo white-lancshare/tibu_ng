@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const URI = process.env.MONGODB_URI
+const URI = process.env.MONGO_URI
 
 mongoose
     .connect(URI)
