@@ -1,5 +1,5 @@
 const { Listing } = require("../models/listing");
-const { SavedListing } = require("../models/savedListing");
+const { SavedListing } = require("../models/savedListings");
 
 
 exports.saveListing = async (req, res) => {
