@@ -143,11 +143,11 @@ exports.getAllListings = async (req, res) => {
     // Newest first by default
     let sortOption = { createdAt: -1 };
 
-    if (sort === "1") {
-      sortOption = { price: 1 }; // price low to high
-    } else if (sort === "-1") {
-      sortOption = { price: -1 }; // price high to low
-    }
+   if (sort === "price low to high") {
+     sortOption = { price: 1 };
+   } else if (sort === "price high to low") {
+     sortOption = { price: -1 };
+   }
 
     // Pagination
     const page = Number(req.query.page) || 1;
