@@ -6,7 +6,13 @@ const categorySchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-    }
+    },
+    subcategories: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Subcategories",
+      },
+    ],
   },
   {
     timestamps: true,
