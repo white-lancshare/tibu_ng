@@ -32,7 +32,9 @@ exports.addFunds=async(req,res)=>{
         customer:{
             email:user.email,
             name:user.firstName
-        }
+        },
+        redirect_url:"https://www.google.com",
+        notification_url:"https://tibu-ng-3.onrender.com/api/auth/verifyPayment"
     }
 
     const response= await axios.post('https://api.korapay.com/merchant/api/v1/charges/initialize',
@@ -107,9 +109,8 @@ exports.getAllTransactions=async(req,res)=>{
             message:"user does not exist"
         })
       }
-      const walletId=user.walletId
 
-      const payment= await transactionModel.find(walletId)
+      const payment= await transactionModel.find({ walletId: user.walletId }).sort({ createdAt: -1 });
           res.status(200).json({
             message:"all payments retrived successfully",
             data:payment
