@@ -66,7 +66,12 @@ const userSchema=mongoose.Schema({
         type:String,
         enum:['active','deleted'],
         default:'active'
-    }
+    },
+    walletId:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'wallet',
+       default:null
+    }      
 },{
     timestamps:true
 })

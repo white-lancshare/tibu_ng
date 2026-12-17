@@ -25,8 +25,5 @@ const walletSchema = new mongoose.Schema({
 )
 
 
-const walletModel= mongoose.model('wallet',walletSchema)
+exports.walletModel= mongoose.model('wallet',walletSchema)
 
-module.exports={
-    walletModel
-}
